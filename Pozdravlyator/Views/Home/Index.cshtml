@@ -1,0 +1,94 @@
+﻿@model HomeIndexViewModel
+@{
+    ViewData["Title"] = "Ближайшие дни рождения";
+    var culture = new System.Globalization.CultureInfo("ru-RU");
+    var todayFormatted = DateTime.Today.ToString("dddd, d MMMM", culture);
+    todayFormatted = char.ToUpper(todayFormatted[0]) + todayFormatted[1..];
+}
+
+<section class="hero">
+    <div class="hero-content">
+        <p class="hero-date">@todayFormatted</p>
+        <h1 class="hero-title">Кого поздравить?</h1>
+        <p class="hero-subtitle">
+            @if (Model.TodayBirthdays.Count > 0)
+            {
+                <text>Сегодня @(Model.TodayBirthdays.Count) @(Model.TodayBirthdays.Count == 1 ? "именинник" : "именинника") — не забудьте!</text>
+            }
+            else if (Model.UpcomingBirthdays.Count > 0)
+            {
+                <text>Сегодня тихо, но впереди @(Model.UpcomingBirthdays.Count) @(Model.UpcomingBirthdays.Count == 1 ? "день рождения" : "дня рождения") в ближайшие @Model.UpcomingDaysWindow дней.</text>
+            }
+            else
+            {
+                <text>В ближайший месяц дней рождения нет. Добавьте кого-нибудь в список!</text>
+            }
+        </p>
+    </div>
+    <div class="hero-stats">
+        <div class="stat-item">
+            <span class="stat-value">@Model.TotalCount</span>
+            <span class="stat-label">всего в списке</span>
+        </div>
+        <div class="stat-item stat-item--accent">
+            <span class="stat-value">@Model.TodayBirthdays.Count</span>
+            <span class="stat-label">сегодня</span>
+        </div>
+    </div>
+</section>
+
+<div class="quick-links">
+    <a asp-controller="Birthdays" asp-action="Index" class="quick-link">Весь список</a>
+</div>
+
+@if (Model.TodayBirthdays.Count > 0)
+{
+    <section class="section">
+        <div class="section-header">
+            <h2 class="section-title">Сегодня празднуют</h2>
+            <span class="section-count">@Model.TodayBirthdays.Count</span>
+        </div>
+        <div class="card-grid">
+            @foreach (var person in Model.TodayBirthdays)
+            {
+                <partial name="_BirthdayCard" model="person" />
+            }
+        </div>
+    </section>
+}
+
+<section class="section">
+    <div class="section-header">
+        <h2 class="section-title">
+            @if (Model.TodayBirthdays.Count > 0)
+            {
+                <text>Скоро дни рождения</text>
+            }
+            else
+            {
+                <text>Ближайшие @Model.UpcomingDaysWindow дней</text>
+            }
+        </h2>
+        @if (Model.UpcomingBirthdays.Count > 0)
+        {
+            <span class="section-count">@Model.UpcomingBirthdays.Count</span>
+        }
+    </div>
+
+    @if (Model.UpcomingBirthdays.Count > 0)
+    {
+        <div class="card-grid">
+            @foreach (var person in Model.UpcomingBirthdays)
+            {
+                <partial name="_BirthdayCard" model="person" />
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <p class="empty-state-text">В ближайшие @Model.UpcomingDaysWindow дней праздников не запланировано.</p>
+            <a asp-controller="Birthdays" asp-action="Create" class="btn btn-outline">Добавить человека</a>
+        </div>
+    }
+</section>

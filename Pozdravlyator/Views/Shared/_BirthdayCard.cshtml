@@ -1,0 +1,55 @@
+@model BirthdayCardViewModel
+
+<article class="birthday-card @(Model.IsToday ? "birthday-card--today" : "")">
+    <a asp-controller="Birthdays" asp-action="Details" asp-route-id="@Model.Id" class="card-link">
+        <div class="card-photo">
+            @if (!string.IsNullOrEmpty(Model.PhotoPath))
+            {
+                <img src="~/@Model.PhotoPath" alt="Фото @Model.Name" loading="lazy" />
+            }
+            else
+            {
+                <div class="photo-placeholder" aria-hidden="true">
+                    @Model.Name[0]
+                </div>
+            }
+            @if (Model.IsToday)
+            {
+                <span class="today-badge">Сегодня</span>
+            }
+        </div>
+        <div class="card-body">
+            <h3 class="card-name">@Model.Name</h3>
+            <p class="card-date">
+                @Model.BirthDate.ToString("d MMMM", new System.Globalization.CultureInfo("ru-RU"))
+            </p>
+            <div class="card-meta">
+                <span class="category-tag category-tag--@Model.Category.ToString().ToLower()">@Model.CategoryLabel</span>
+                <span class="days-label @(Model.IsToday ? "days-label--today" : "")">@Model.DaysLabel</span>
+            </div>
+            @if (Model.IsToday)
+            {
+                <p class="card-age">Исполняется @Model.UpcomingAge @GetAgeWord(Model.UpcomingAge)</p>
+            }
+            else if (Model.DaysUntil <= 14)
+            {
+                <p class="card-age">Будет @Model.UpcomingAge @GetAgeWord(Model.UpcomingAge)</p>
+            }
+        </div>
+    </a>
+</article>
+
+@functions {
+    string GetAgeWord(int age)
+    {
+        var mod10 = age % 10;
+        var mod100 = age % 100;
+        if (mod100 is >= 11 and <= 14) return "лет";
+        return mod10 switch
+        {
+            1 => "год",
+            2 or 3 or 4 => "года",
+            _ => "лет"
+        };
+    }
+}

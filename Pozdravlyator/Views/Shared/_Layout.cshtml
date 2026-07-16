@@ -1,0 +1,50 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Поздравлятор</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-text">Поздравлятор</span>
+            </a>
+            <nav class="main-nav">
+                <a asp-controller="Home" asp-action="Index"
+                   class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")">
+                    Ближайшие
+                </a>
+                <a asp-controller="Birthdays" asp-action="Index"
+                   class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Birthdays" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")">
+                    Все дни рождения
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    @if (TempData["Success"] is string successMessage)
+    {
+        <div class="toast-banner" role="status">
+            <span>@successMessage</span>
+            <button type="button" class="toast-close" onclick="this.parentElement.remove()" aria-label="Закрыть">×</button>
+        </div>
+    }
+
+    <main class="page-content">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <span>Поздравлятор — не забывайте поздравлять близких</span>
+            <span class="footer-year">@DateTime.Now.Year</span>
+        </div>
+    </footer>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

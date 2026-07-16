@@ -1,0 +1,84 @@
+@model BirthdayCardViewModel
+@{
+    ViewData["Title"] = Model.Name;
+    var culture = new System.Globalization.CultureInfo("ru-RU");
+}
+
+<div class="detail-page">
+    <a asp-action="Index" class="back-link">← К списку</a>
+
+    <div class="detail-card @(Model.IsToday ? "detail-card--today" : "")">
+        <div class="detail-photo">
+            @if (!string.IsNullOrEmpty(Model.PhotoPath))
+            {
+                <img src="~/@Model.PhotoPath" alt="Фото @Model.Name" />
+            }
+            else
+            {
+                <div class="photo-placeholder photo-placeholder--large">@Model.Name[0]</div>
+            }
+        </div>
+
+        <div class="detail-info">
+            @if (Model.IsToday)
+            {
+                <span class="detail-badge">Сегодня день рождения</span>
+            }
+
+            <h1 class="detail-name">@Model.Name</h1>
+
+            <dl class="detail-list">
+                <div class="detail-row">
+                    <dt>Дата рождения</dt>
+                    <dd>@Model.BirthDate.ToString("d MMMM yyyy", culture)</dd>
+                </div>
+                <div class="detail-row">
+                    <dt>Возраст</dt>
+                    <dd>@Model.Age @GetAgeWord(Model.Age)</dd>
+                </div>
+                <div class="detail-row">
+                    <dt>Категория</dt>
+                    <dd><span class="category-tag category-tag--@Model.Category.ToString().ToLower()">@Model.CategoryLabel</span></dd>
+                </div>
+                <div class="detail-row">
+                    <dt>До дня рождения</dt>
+                    <dd class="@(Model.IsToday ? "days-label--today" : "")">@Model.DaysLabel</dd>
+                </div>
+                @if (!Model.IsToday)
+                {
+                    <div class="detail-row">
+                        <dt>Исполнится</dt>
+                        <dd>@Model.UpcomingAge @GetAgeWord(Model.UpcomingAge)</dd>
+                    </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.Note))
+                {
+                    <div class="detail-row detail-row--note">
+                        <dt>Заметка</dt>
+                        <dd>@Model.Note</dd>
+                    </div>
+                }
+            </dl>
+
+            <div class="detail-actions">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Редактировать</a>
+                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger-outline">Удалить</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetAgeWord(int age)
+    {
+        var mod10 = age % 10;
+        var mod100 = age % 100;
+        if (mod100 is >= 11 and <= 14) return "лет";
+        return mod10 switch
+        {
+            1 => "год",
+            2 or 3 or 4 => "года",
+            _ => "лет"
+        };
+    }
+}

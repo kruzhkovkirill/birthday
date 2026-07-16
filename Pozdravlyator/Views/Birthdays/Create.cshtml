@@ -1,0 +1,78 @@
+@model BirthdayFormViewModel
+@{
+    ViewData["Title"] = "Новая запись";
+}
+
+<div class="form-page">
+    <a asp-action="Index" class="back-link">← К списку</a>
+
+    <div class="form-card">
+        <h1 class="form-title">Добавить день рождения</h1>
+        <p class="form-desc">Заполните данные о человеке. Фото поможет быстрее узнать именинника.</p>
+
+        <form asp-action="Create" method="post" enctype="multipart/form-data" class="birthday-form">
+            <div asp-validation-summary="ModelOnly" class="form-errors"></div>
+
+            <div class="form-row">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-input" placeholder="Иван Иванов" autofocus />
+                <span asp-validation-for="Name" class="field-error"></span>
+            </div>
+
+            <div class="form-row form-row--half">
+                <div>
+                    <label asp-for="BirthDate" class="form-label"></label>
+                    <input asp-for="BirthDate" class="form-input" type="date" />
+                    <span asp-validation-for="BirthDate" class="field-error"></span>
+                </div>
+                <div>
+                    <label asp-for="Category" class="form-label"></label>
+                    <select asp-for="Category" class="form-select" asp-items="Html.GetEnumSelectList<PersonCategory>()"></select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <label asp-for="Note" class="form-label"></label>
+                <textarea asp-for="Note" class="form-textarea" rows="3" placeholder="Что любит в подарок, важные детали…"></textarea>
+                <span asp-validation-for="Note" class="field-error"></span>
+            </div>
+
+            <div class="form-row">
+                <label asp-for="Photo" class="form-label"></label>
+                <div class="file-upload">
+                    <input asp-for="Photo" type="file" accept="image/jpeg,image/png,image/webp" class="file-input" id="photoInput" />
+                    <label for="photoInput" class="file-label">
+                        <span class="file-label-text">Выбрать фото</span>
+                        <span class="file-hint">JPG, PNG или WebP, до 5 МБ</span>
+                    </label>
+                </div>
+                <span asp-validation-for="Photo" class="field-error"></span>
+                <div id="photoPreview" class="photo-preview" hidden>
+                    <img id="previewImg" alt="Предпросмотр" />
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+                <a asp-action="Index" class="btn btn-ghost">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('photoInput')?.addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            const preview = document.getElementById('photoPreview');
+            const img = document.getElementById('previewImg');
+            if (file) {
+                img.src = URL.createObjectURL(file);
+                preview.hidden = false;
+            } else {
+                preview.hidden = true;
+            }
+        });
+    </script>
+}

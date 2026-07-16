@@ -1,0 +1,35 @@
+@model BirthdayCardViewModel
+@{
+    ViewData["Title"] = "Удаление";
+}
+
+<div class="form-page">
+    <a asp-action="Details" asp-route-id="@Model.Id" class="back-link">← Назад</a>
+
+    <div class="form-card form-card--danger">
+        <h1 class="form-title">Удалить запись?</h1>
+        <p class="form-desc">Это действие нельзя отменить. Запись и фото будут удалены безвозвратно.</p>
+
+        <div class="delete-preview">
+            @if (!string.IsNullOrEmpty(Model.PhotoPath))
+            {
+                <img src="~/@Model.PhotoPath" alt="@Model.Name" class="delete-photo" />
+            }
+            else
+            {
+                <div class="photo-placeholder">@Model.Name[0]</div>
+            }
+            <div>
+                <strong>@Model.Name</strong>
+                <p class="text-muted">@Model.BirthDate.ToString("d MMMM", new System.Globalization.CultureInfo("ru-RU"))</p>
+            </div>
+        </div>
+
+        <form asp-action="Delete" method="post" class="form-actions form-actions--inline">
+            <input type="hidden" name="id" value="@Model.Id" />
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-danger">Да, удалить</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-ghost">Отмена</a>
+        </form>
+    </div>
+</div>

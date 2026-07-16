@@ -1,0 +1,27 @@
+# Build results
+[Dd]ebug/
+[Rr]elease/
+bin/
+obj/
+
+# Database
+*.db
+*.db-shm
+*.db-wal
+
+# User uploads (keep folder structure)
+wwwroot/uploads/photos/*
+!wwwroot/uploads/photos/.gitkeep
+
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log

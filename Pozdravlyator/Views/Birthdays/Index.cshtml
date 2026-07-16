@@ -1,0 +1,66 @@
+@model BirthdayListViewModel
+@{
+    ViewData["Title"] = "Все дни рождения";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Все дни рождения</h1>
+        <p class="page-desc">@Model.Items.Count @(Model.Items.Count == 1 ? "запись" : Model.Items.Count is >= 2 and <= 4 ? "записи" : "записей") в вашем списке</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">+ Добавить</a>
+</div>
+
+<div class="filters-bar">
+    <form method="get" class="filters-form">
+        <label class="filter-group">
+            <span class="filter-label">Сортировка</span>
+            <select name="sort" class="form-select" onchange="this.form.submit()">
+                @if (Model.SortBy == "upcoming") { <option value="upcoming" selected>По близости ДР</option> } else { <option value="upcoming">По близости ДР</option> }
+                @if (Model.SortBy == "name") { <option value="name" selected>По имени</option> } else { <option value="name">По имени</option> }
+                @if (Model.SortBy == "date") { <option value="date" selected>По дате</option> } else { <option value="date">По дате</option> }
+                @if (Model.SortBy == "category") { <option value="category" selected>По категории</option> } else { <option value="category">По категории</option> }
+            </select>
+        </label>
+        <label class="filter-group">
+            <span class="filter-label">Категория</span>
+            <select name="category" class="form-select" onchange="this.form.submit()">
+                @if (string.IsNullOrEmpty(Model.FilterCategory)) { <option value="" selected>Все</option> } else { <option value="">Все</option> }
+                @if (Model.FilterCategory == "Friend") { <option value="Friend" selected>Друзья</option> } else { <option value="Friend">Друзья</option> }
+                @if (Model.FilterCategory == "Colleague") { <option value="Colleague" selected>Коллеги</option> } else { <option value="Colleague">Коллеги</option> }
+                @if (Model.FilterCategory == "Relative") { <option value="Relative" selected>Родственники</option> } else { <option value="Relative">Родственники</option> }
+                @if (Model.FilterCategory == "Acquaintance") { <option value="Acquaintance" selected>Знакомые</option> } else { <option value="Acquaintance">Знакомые</option> }
+            </select>
+        </label>
+    </form>
+</div>
+
+@if (Model.Items.Count > 0)
+{
+    <div class="card-grid card-grid--compact">
+        @foreach (var person in Model.Items)
+        {
+            <partial name="_BirthdayCard" model="person" />
+        }
+    </div>
+}
+else
+{
+    <div class="empty-state">
+        <p class="empty-state-text">
+            @if (!string.IsNullOrEmpty(Model.FilterCategory))
+            {
+                <text>В этой категории пока никого нет.</text>
+            }
+            else
+            {
+                <text>Список пуст. Добавьте первого человека!</text>
+            }
+        </p>
+        <a asp-action="Create" class="btn btn-primary">Добавить запись</a>
+    </div>
+}
+
+<div class="back-link-wrap">
+    <a asp-controller="Home" asp-action="Index" class="back-link">← На главную</a>
+</div>
